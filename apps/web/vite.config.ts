@@ -1,0 +1,13 @@
+/// <reference types="vitest" />
+import { defineConfig } from 'vitest/config'
+import vue from '@vitejs/plugin-vue'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  test: {
+    environment: 'node',
+    include: ['src/tests/**/*.test.ts'],
+    exclude: ['node_modules', 'dist'],
+  },
+})
