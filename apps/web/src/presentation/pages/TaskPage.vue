@@ -8,8 +8,9 @@ import TaskCakeField from '../components/organisms/TaskCakeField.vue'
 
 const taskStore = useTaskStore()
 const autoGrowthInterval = ref<number | null>(null)
-const autoGrowthMessage = ref('10秒ごとに確認')
+const autoGrowthMessage = ref('1分ごとに確認')
 const isAutoGrowing = ref(false)
+const autoGrowthIntervalMs = 60_000
 
 const visibleCakeTasks = computed(() => taskStore.cakeTasks.filter((cakeTask) => cakeTask.task.status === 'open'))
 
@@ -38,7 +39,7 @@ onMounted(async () => {
   clearAutoGrowthInterval()
   autoGrowthInterval.value = window.setInterval(() => {
     void growReadyExpiredTasks()
-  }, 10_000)
+  }, autoGrowthIntervalMs)
 })
 
 onBeforeUnmount(() => {
@@ -64,16 +65,22 @@ onBeforeUnmount(() => {
     </header>
 
     <p v-if="taskStore.errorMessage" class="task-page__error">{{ taskStore.errorMessage }}</p>
+    <section v-if="visibleCakeTasks.length === 0" class="task-page__empty">
+      <p>未完了タスクはありません</p>
+    </section>
     <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="taskStore.completeTask" />
   </main>
 </template>
 
 <style scoped>
 .task-page {
+  position: relative;
   min-height: 100svh;
+  min-width: 320px;
   background:
     linear-gradient(180deg, #fff7fb 0%, #f4fbff 46%, #fffdf3 100%);
   color: #3b2942;
+  overflow: hidden;
   padding: 1rem;
 }
 
@@ -84,6 +91,8 @@ onBeforeUnmount(() => {
   gap: 1rem;
   margin: 0 auto 1rem;
   max-width: 1180px;
+  position: relative;
+  z-index: 1;
 }
 
 .task-page__header p,
@@ -107,6 +116,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.65rem;
+  min-width: 0;
 }
 
 .task-page__link {
@@ -130,17 +140,72 @@ onBeforeUnmount(() => {
   background: #fff0f4;
   color: #9b2951;
   padding: 0.85rem 1rem;
+  position: relative;
   font-weight: 800;
+  z-index: 1;
+}
+
+.task-page__empty {
+  display: grid;
+  min-height: calc(100svh - 8rem);
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.task-page__empty p {
+  margin: 0;
+  border: 1px solid #d5f0e5;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 18px 42px rgb(72 149 127 / 12%);
+  color: #356a5a;
+  font-weight: 900;
+  padding: 1rem 1.2rem;
 }
 
 @media (max-width: 760px) {
+  .task-page {
+    padding: 0.75rem;
+  }
+
   .task-page__header {
     align-items: stretch;
     flex-direction: column;
+    gap: 0.8rem;
   }
 
   .task-page__actions {
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+
+  .task-page__actions :deep(.base-badge),
+  .task-page__actions :deep(.base-button),
+  .task-page__link {
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .task-page__header h1 {
+    font-size: 2.15rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .task-page {
+    padding: 0.55rem;
+  }
+
+  .task-page__actions {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .task-page__header h1 {
+    font-size: 1.9rem;
   }
 }
 </style>

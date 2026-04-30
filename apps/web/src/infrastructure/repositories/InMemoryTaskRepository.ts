@@ -7,8 +7,8 @@ import { compareByContainmentRisk, getTaskFamilyId, isOverdue } from '../../doma
 import { growCakeTask } from '../../domain/task/services/taskGrowthService'
 import { getBrowserStorage, type KeyValueStorage } from '../persistence/browserStorage'
 
-const storageKey = 'cake-overflow.tasks.v6'
-const growthDelayMs = 10_000
+const storageKey = 'cake-overflow.tasks.v7'
+const growthDelayMs = 60_000
 
 function createId(prefix: string): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -37,7 +37,7 @@ function seedTasks(now: Date): CakeTaskDto[] {
     createCakeTask(
       {
         title: 'いちごショートの期限切れタスク',
-        description: 'すでに期限切れです。Task画面にいると10秒ごとにケーキがひとつ増えます。',
+        description: 'すでに期限切れです。Task画面にいると1分ごとにケーキがひとつ増えます。',
         dueAt: new Date(now.getTime() - 30 * 3_600_000).toISOString(),
         priority: 'urgent',
         parentTaskId: null,

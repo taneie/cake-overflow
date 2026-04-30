@@ -16,7 +16,9 @@ withDefaults(
         <p>Cake Overflow</p>
         <h1>{{ title }}</h1>
       </div>
-      <slot name="header-action" />
+      <div class="dashboard-template__actions">
+        <slot name="header-action" />
+      </div>
     </header>
 
     <div class="dashboard-template__layout">
@@ -33,6 +35,7 @@ withDefaults(
 <style scoped>
 .dashboard-template {
   min-height: 100svh;
+  overflow-x: clip;
   background:
     linear-gradient(180deg, #fff7fb 0%, #f4fbff 46%, #fffdf3 100%);
   color: #3b2942;
@@ -48,9 +51,13 @@ withDefaults(
   padding: 2rem 0 1rem;
 }
 
-.dashboard-template__header :deep(a),
-.dashboard-template__header :deep(.base-badge) {
-  margin-left: 0.5rem;
+.dashboard-template__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .dashboard-template__header p,
@@ -96,7 +103,50 @@ withDefaults(
     flex-direction: column;
   }
 
+  .dashboard-template__actions {
+    justify-content: flex-start;
+  }
+
   .dashboard-template__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-template__header,
+  .dashboard-template__layout {
+    width: min(100% - 1rem, 1180px);
+  }
+
+  .dashboard-template__header {
+    gap: 0.85rem;
+    padding: 1rem 0 0.75rem;
+  }
+
+  .dashboard-template__header h1 {
+    font-size: 1.9rem;
+  }
+
+  .dashboard-template__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-template__actions :deep(.base-badge),
+  .dashboard-template__actions :deep(a) {
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard-template__layout {
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-template__actions {
     grid-template-columns: 1fr;
   }
 }

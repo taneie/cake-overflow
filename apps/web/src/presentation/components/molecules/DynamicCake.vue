@@ -182,14 +182,16 @@ const palette = computed(() => {
       <path d="M91 23c6-10 15-10 21-3" fill="none" stroke="#4d7b55" stroke-width="4" stroke-linecap="round" />
       <path d="M48 102h84" fill="none" stroke="#fff7fb" stroke-width="7" stroke-linecap="round" opacity="0.78" />
     </svg>
+    <span class="dynamic-cake__title">{{ props.cakeTask.task.title }}</span>
   </button>
 </template>
 
 <style scoped>
 .dynamic-cake {
   display: grid;
-  width: clamp(8.5rem, 15vw, 12rem);
-  min-height: 11.5rem;
+  position: relative;
+  width: clamp(7.25rem, 15vw, 12rem);
+  min-height: 12.25rem;
   place-items: center;
   border: 0;
   border-radius: 8px;
@@ -217,5 +219,57 @@ const palette = computed(() => {
 .dynamic-cake__image {
   width: 100%;
   max-width: 11rem;
+}
+
+.dynamic-cake__title {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 1.2rem;
+  left: 0.45rem;
+  display: -webkit-box;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 8px 16px rgb(59 41 66 / 10%);
+  color: #3b2942;
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  padding: 0.34rem 0.45rem;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 720px) {
+  .dynamic-cake {
+    width: clamp(6.4rem, 29vw, 8.5rem);
+    min-height: 9.25rem;
+  }
+
+  .dynamic-cake__image {
+    max-width: 7.8rem;
+  }
+
+  .dynamic-cake__title {
+    right: 0.25rem;
+    bottom: 0.8rem;
+    left: 0.25rem;
+    font-size: 0.68rem;
+    padding: 0.28rem 0.34rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .dynamic-cake {
+    width: clamp(5.65rem, 34vw, 7.1rem);
+    min-height: 8.1rem;
+  }
+
+  .dynamic-cake__image {
+    max-width: 6.5rem;
+  }
 }
 </style>

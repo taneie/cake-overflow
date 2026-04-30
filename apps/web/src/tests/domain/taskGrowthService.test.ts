@@ -63,6 +63,30 @@ describe('task growth domain', () => {
     expect(grown[1].task.title).toBe('Draft containment report')
   })
 
+  it('does not grow a task before its deadline', () => {
+    const now = new Date('2026-04-29T00:00:00.000Z')
+    const task = createTask(
+      {
+        title: 'Chill tomorrow cake',
+        dueAt: '2026-04-30T00:00:00.000Z',
+        priority: 'medium',
+        parentTaskId: null,
+      },
+      { id: 'task-future', now },
+    )
+    const cakeTask = {
+      task,
+      cake: createCakeProfile(task, now),
+      growth: createGrowthState(task, now),
+    }
+
+    const grown = growCakeTask(cakeTask, now)
+
+    expect(grown).toHaveLength(1)
+    expect(grown[0].task.id).toBe('task-future')
+    expect(grown[0].task.growthCount).toBe(0)
+  })
+
   it('keeps descendants in the same task family when they grow again', () => {
     const now = new Date('2026-04-29T00:00:00.000Z')
     const childTask = createTask(

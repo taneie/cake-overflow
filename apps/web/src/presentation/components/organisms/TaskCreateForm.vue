@@ -45,6 +45,11 @@ function submit(): void {
 
 <template>
   <form class="task-create-form" @submit.prevent="submit">
+    <div class="task-create-form__header">
+      <span>新規タスク</span>
+      <h2>ケーキを冷蔵</h2>
+    </div>
+
     <label>
       <span>タスク名</span>
       <input v-model="form.title" type="text" maxlength="120" placeholder="いちごクリームを仕上げる" />
@@ -78,16 +83,36 @@ function submit(): void {
 <style scoped>
 .task-create-form {
   display: grid;
-  gap: 0.85rem;
-  border: 1px solid #ffd0dd;
+  gap: 1rem;
+  border: 1px solid #ffd6e3;
   border-radius: 8px;
-  background: #ffffff;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fffafd 100%);
   padding: 1rem;
-  box-shadow: 0 14px 34px rgb(216 77 123 / 8%);
+  box-shadow: 0 16px 36px rgb(216 77 123 / 10%);
+}
+
+.task-create-form__header {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.task-create-form__header span {
+  color: #d84d7b;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.task-create-form__header h2 {
+  margin: 0;
+  color: #3b2942;
+  font-size: 1.3rem;
+  line-height: 1.18;
 }
 
 .task-create-form label {
   display: grid;
+  min-width: 0;
   gap: 0.35rem;
   color: #6f6177;
   font-size: 0.86rem;
@@ -98,6 +123,7 @@ function submit(): void {
 .task-create-form select,
 .task-create-form textarea {
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   border: 1px solid #f7bfcc;
   border-radius: 8px;
@@ -105,7 +131,12 @@ function submit(): void {
   color: #3b2942;
   font: inherit;
   letter-spacing: 0;
+  min-height: 2.85rem;
   padding: 0.72rem 0.8rem;
+}
+
+.task-create-form input[type='datetime-local'] {
+  appearance: none;
 }
 
 .task-create-form input:focus,
@@ -121,13 +152,23 @@ function submit(): void {
 
 .task-create-form__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 10rem;
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
 }
 
 @media (max-width: 640px) {
-  .task-create-form__row {
-    grid-template-columns: 1fr;
+  .task-create-form {
+    gap: 0.85rem;
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .task-create-form input,
+  .task-create-form select,
+  .task-create-form textarea {
+    font-size: 0.95rem;
+    padding: 0.68rem 0.72rem;
   }
 }
 </style>

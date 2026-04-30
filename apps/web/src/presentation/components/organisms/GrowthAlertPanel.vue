@@ -62,6 +62,16 @@ const emit = defineEmits<{
   .growth-alert-panel {
     align-items: stretch;
     flex-direction: column;
+    padding: 0.85rem;
+  }
+
+  .growth-alert-panel :deep(.base-button) {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .growth-alert-panel h2 {
+    font-size: 1.15rem;
   }
 }
 </style>

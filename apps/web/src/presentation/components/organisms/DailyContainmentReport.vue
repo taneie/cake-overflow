@@ -68,4 +68,26 @@ defineProps<{
   color: #6f6177;
   font-size: 0.82rem;
 }
+
+@media (max-width: 520px) {
+  .daily-report {
+    padding: 0.85rem;
+  }
+
+  .daily-report__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-report__grid div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.72rem 0.8rem;
+  }
+
+  .daily-report__grid p {
+    margin: 0;
+  }
+}
 </style>

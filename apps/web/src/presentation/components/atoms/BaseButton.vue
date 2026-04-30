@@ -25,13 +25,17 @@ const buttonClass = computed(() => ['base-button', `base-button--${props.variant
 
 <style scoped>
 .base-button {
+  display: inline-flex;
   min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 0.65rem 0.95rem;
   font: inherit;
   font-weight: 700;
   letter-spacing: 0;
+  text-align: center;
   cursor: pointer;
   transition:
     transform 150ms ease,

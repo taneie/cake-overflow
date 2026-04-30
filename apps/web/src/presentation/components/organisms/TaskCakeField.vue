@@ -26,11 +26,11 @@ const positionMap = ref<Record<string, CakePosition>>({})
 
 function createRandomPosition(index: number): CakePosition {
   return {
-    top: 8 + Math.random() * 74,
-    left: 7 + Math.random() * 82,
-    rotation: -12 + Math.random() * 24,
+    top: 4 + Math.random() * 92,
+    left: 3 + Math.random() * 94,
+    rotation: -16 + Math.random() * 32,
     scale: 0.86 + Math.random() * 0.3,
-    zIndex: index + 1,
+    zIndex: index + 2,
   }
 }
 
@@ -78,20 +78,16 @@ const placements = computed<CakePlacement[]>(() => {
 
 <style scoped>
 .task-cake-field {
-  position: relative;
-  min-height: calc(100svh - 7.5rem);
-  overflow: hidden;
-  border: 1px solid #ffd0dd;
-  border-radius: 8px;
-  background:
-    radial-gradient(circle at 18% 16%, rgb(255 224 131 / 45%), transparent 18rem),
-    radial-gradient(circle at 82% 22%, rgb(130 216 190 / 32%), transparent 18rem),
-    linear-gradient(180deg, #fffafd 0%, #f4fbff 56%, #fffdf3 100%);
-  box-shadow: inset 0 0 0 12px rgb(255 255 255 / 38%);
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .task-cake-field__item {
   position: absolute;
+  pointer-events: auto;
   transform: translate(-50%, -50%) rotate(var(--cake-rotation)) scale(var(--cake-scale));
   transform-origin: center;
   animation: cake-pop 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
@@ -111,7 +107,6 @@ const placements = computed<CakePlacement[]>(() => {
 
 @media (max-width: 720px) {
   .task-cake-field {
-    min-height: 62rem;
     overflow: visible;
   }
 }
