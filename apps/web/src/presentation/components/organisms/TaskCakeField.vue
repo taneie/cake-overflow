@@ -4,6 +4,7 @@ import type { CakeTaskDto } from 'shared'
 import { MAX_VISIBLE_CAKES } from '../../../domain/growth/model/growthLimits'
 import { getTaskFamilyId } from '../../../domain/task/model/task'
 import DynamicCake from '../molecules/DynamicCake.vue'
+import CakeTransitionGroup from '../molecules/CakeTransitionGroup.vue'
 
 const props = defineProps<{
   cakeTasks: CakeTaskDto[]
@@ -59,7 +60,7 @@ const placements = computed<CakePlacement[]>(() => {
 </script>
 
 <template>
-  <section class="task-cake-field" aria-label="タスクケーキ一覧">
+  <CakeTransitionGroup class="task-cake-field" aria-label="タスクケーキ一覧">
     <div
       v-for="placement in placements"
       :key="placement.cakeTask.task.id"
@@ -74,7 +75,7 @@ const placements = computed<CakePlacement[]>(() => {
     >
       <DynamicCake :cake-task="placement.cakeTask" @complete="emit('complete', getTaskFamilyId(placement.cakeTask.task))" />
     </div>
-  </section>
+  </CakeTransitionGroup>
 </template>
 
 <style scoped>

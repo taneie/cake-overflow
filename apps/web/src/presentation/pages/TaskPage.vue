@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { Check } from '@lucide/vue'
 import { useTaskStore } from '../../app/store/taskStore'
 import { MAX_CAKE_COUNT, MAX_VISIBLE_CAKES } from '../../domain/growth/model/growthLimits'
 import { TASK_STORAGE_KEY } from '../../infrastructure/repositories/InMemoryTaskRepository'
@@ -13,6 +14,8 @@ const taskStore = useTaskStore()
 const autoGrowthInterval = ref<number | null>(null)
 const autoGrowthMessage = ref('1分ごとに増殖')
 const isAutoGrowing = ref(false)
+const completionMessage = ref('')
+let completionTimer: ReturnType<typeof setTimeout> | undefined
 const refreshIntervalMs = 1_000
 
 const visibleCakeTasks = computed(() => taskStore.cakeTasks.filter((cakeTask) => cakeTask.task.status === 'open'))
@@ -45,6 +48,17 @@ function syncOnResume(): void {
   if (!document.hidden) void taskStore.loadTasks()
 }
 
+async function completeTask(taskId: string): Promise<void> {
+  if (taskStore.loading) return
+  const title = taskStore.cakeTasks.find((entry) => entry.task.id === taskId)?.task.title
+  await taskStore.completeTask(taskId)
+  if (!taskStore.errorMessage && title) {
+    completionMessage.value = `「${title}」ごちそうさま！`
+    clearTimeout(completionTimer)
+    completionTimer = setTimeout(() => { completionMessage.value = '' }, 3200)
+  }
+}
+
 function syncFromOtherTab(event: StorageEvent): void {
   if (event.key === TASK_STORAGE_KEY || event.key === null) syncOnResume()
 }
@@ -61,6 +75,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(completionTimer)
   clearAutoGrowthInterval()
   document.removeEventListener('visibilitychange', syncOnResume)
   window.removeEventListener('pageshow', syncOnResume)
@@ -93,7 +108,16 @@ onBeforeUnmount(() => {
     <section v-if="visibleCakeTasks.length === 0" class="task-page__empty">
       <p>未完了タスクはありません</p>
     </section>
-    <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="taskStore.completeTask" />
+    <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="completeTask" />
+
+    <div class="task-page__announcement" role="status" aria-live="polite">
+      <Transition name="completion-toast">
+        <p v-if="completionMessage" class="task-page__completion">
+          <Check :size="20" aria-hidden="true" />
+          <span>{{ completionMessage }}</span>
+        </p>
+      </Transition>
+    </div>
 
     <div class="task-page__advertisement">
       <AffiliateBanner />
@@ -213,6 +237,42 @@ onBeforeUnmount(() => {
   width: min(100%, 728px);
   margin: auto auto 0;
   padding-top: 2rem;
+}
+
+.task-page__announcement {
+  position: fixed;
+  z-index: 4;
+  right: 1rem;
+  bottom: 155px;
+  left: 1rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.task-page__completion {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(100%, 32rem);
+  margin: 0;
+  border: 1px solid #9fd7c0;
+  border-radius: 8px;
+  background: #effbf4;
+  box-shadow: 0 8px 24px rgb(56 108 78 / 12%);
+  color: #286446;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-page__completion svg { flex-shrink: 0; }
+.completion-toast-enter-active, .completion-toast-leave-active { transition: opacity 200ms, transform 200ms; }
+.completion-toast-enter-from, .completion-toast-leave-to { opacity: 0; transform: translateY(12px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .completion-toast-enter-active, .completion-toast-leave-active { transition: opacity 1ms; }
 }
 
 @media (max-width: 760px) {
