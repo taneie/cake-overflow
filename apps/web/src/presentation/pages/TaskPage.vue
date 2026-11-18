@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useTaskStore } from '../../app/store/taskStore'
 import BaseBadge from '../components/atoms/BaseBadge.vue'
 import BaseButton from '../components/atoms/BaseButton.vue'
+import AffiliateBanner from '../components/organisms/AffiliateBanner.vue'
 import TaskCakeField from '../components/organisms/TaskCakeField.vue'
 
 const taskStore = useTaskStore()
@@ -69,11 +70,17 @@ onBeforeUnmount(() => {
       <p>未完了タスクはありません</p>
     </section>
     <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="taskStore.completeTask" />
+
+    <div class="task-page__advertisement">
+      <AffiliateBanner />
+    </div>
   </main>
 </template>
 
 <style scoped>
 .task-page {
+  display: flex;
+  flex-direction: column;
   position: relative;
   min-height: 100svh;
   min-width: 320px;
@@ -90,6 +97,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 1rem;
   margin: 0 auto 1rem;
+  width: 100%;
   max-width: 1180px;
   position: relative;
   z-index: 1;
@@ -147,7 +155,8 @@ onBeforeUnmount(() => {
 
 .task-page__empty {
   display: grid;
-  min-height: calc(100svh - 8rem);
+  min-height: 14rem;
+  flex: 1;
   place-items: center;
   position: relative;
   z-index: 1;
@@ -162,6 +171,14 @@ onBeforeUnmount(() => {
   color: #356a5a;
   font-weight: 900;
   padding: 1rem 1.2rem;
+}
+
+.task-page__advertisement {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 728px);
+  margin: auto auto 0;
+  padding-top: 2rem;
 }
 
 @media (max-width: 760px) {

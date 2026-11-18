@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AffiliateBanner from '../organisms/AffiliateBanner.vue'
+
 withDefaults(
   defineProps<{
     title?: string
@@ -28,6 +30,10 @@ withDefaults(
       <div class="dashboard-template__content">
         <slot />
       </div>
+    </div>
+
+    <div class="dashboard-template__advertisement">
+      <AffiliateBanner />
     </div>
   </main>
 </template>
@@ -93,6 +99,12 @@ withDefaults(
   min-width: 0;
 }
 
+.dashboard-template__advertisement {
+  width: min(1180px, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-bottom: 2rem;
+}
+
 @media (max-width: 900px) {
   .dashboard-template__header h1 {
     font-size: 2.15rem;
@@ -114,7 +126,8 @@ withDefaults(
 
 @media (max-width: 640px) {
   .dashboard-template__header,
-  .dashboard-template__layout {
+  .dashboard-template__layout,
+  .dashboard-template__advertisement {
     width: min(100% - 1rem, 1180px);
   }
 
