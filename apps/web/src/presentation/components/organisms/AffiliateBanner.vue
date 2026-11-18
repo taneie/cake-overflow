@@ -1,95 +1,121 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { affiliateBanner } from '../../../app/config/affiliateBanner'
+import { computed } from 'vue'
+import { Gift, Sparkles } from '@lucide/vue'
+import { affiliateBanners } from '../../../app/config/affiliateBanner'
+import AffiliateAdCard from '../molecules/AffiliateAdCard.vue'
 
-const imageFailed = ref(false)
+const props = withDefaults(defineProps<{ headline?: string }>(), {
+  headline: 'がんばっているあなたに、ご褒美はいかが？',
+})
+const headlineParts = computed(() => props.headline.split('、'))
+const wideBanners = affiliateBanners.filter((ad) => ad.width / ad.height > 4)
+const galleryBanners = affiliateBanners.filter((ad) => ad.width / ad.height <= 4)
 </script>
 
 <template>
-  <aside class="affiliate-banner" aria-label="広告">
-    <div class="affiliate-banner__label"><span>広告・PR</span></div>
+  <aside class="affiliate-banner" aria-label="ご褒美のおすすめ（広告）">
+    <div class="affiliate-banner__inner">
+      <div class="affiliate-banner__heading">
+        <p class="affiliate-banner__eyebrow"><Gift :size="17" aria-hidden="true" /> A LITTLE REWARD <span>広告・PR</span></p>
+        <h2>
+          <Sparkles class="affiliate-banner__sparkle" :size="22" aria-hidden="true" />
+          <span class="affiliate-banner__headline"><span v-for="(part, index) in headlineParts" :key="index">{{ part }}{{ index < headlineParts.length - 1 ? '、' : '' }}</span></span>
+        </h2>
+        <p class="affiliate-banner__description">おいしいおやつも、好きなものも。<br />今日の「できた！」を、ちょっと特別に。</p>
+      </div>
 
-    <a
-      v-if="affiliateBanner && !imageFailed"
-      class="affiliate-banner__link"
-      :href="affiliateBanner.href"
-      target="_blank"
-      rel="sponsored noopener noreferrer"
-      :aria-label="`${affiliateBanner.alt}（広告・新しいタブで開く）`"
-    >
-      <img
-        class="affiliate-banner__image"
-        :src="affiliateBanner.imageSrc"
-        :alt="affiliateBanner.alt"
-        width="728"
-        height="90"
-        loading="lazy"
-        decoding="async"
-        @error="imageFailed = true"
-      />
-    </a>
+      <div v-for="ad in wideBanners" :key="ad.id" class="affiliate-banner__wide">
+        <AffiliateAdCard :ad="ad" />
+      </div>
 
-    <div v-else class="affiliate-banner__placeholder">
-      <span>広告掲載スペース</span>
+      <ul class="affiliate-banner__gallery" aria-label="ご褒美を選ぶ">
+        <li v-for="ad in galleryBanners" :key="ad.id"><AffiliateAdCard :ad="ad" /></li>
+      </ul>
     </div>
   </aside>
 </template>
 
 <style scoped>
 .affiliate-banner {
-  width: min(100%, 728px);
   min-width: 0;
-  margin-inline: auto;
-  color: #78677f;
+  width: 100%;
+  border-block: 1px dashed #e8c4d4;
+  background: #fff4f8;
+  color: #775269;
 }
 
-.affiliate-banner__label {
+.affiliate-banner__inner {
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
+
+.affiliate-banner__heading { margin-bottom: 1.5rem; text-align: center; }
+
+.affiliate-banner__eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.8rem;
+  color: #a94d74;
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-weight: 800;
 }
 
-.affiliate-banner__label::after {
-  height: 1px;
-  flex: 1;
-  background: #eedee5;
-  content: '';
+.affiliate-banner__eyebrow span {
+  border-left: 1px solid #e3b9cb;
+  color: #78677f;
+  padding-left: 0.65rem;
+  font-weight: 500;
 }
 
-.affiliate-banner__link,
-.affiliate-banner__placeholder {
+.affiliate-banner h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 37rem;
+  margin: 0 auto;
+  color: #b33e6b;
+  font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.affiliate-banner__sparkle { flex-shrink: 0; color: #b48737; }
+.affiliate-banner__headline { min-width: 0; }
+.affiliate-banner__headline > span { display: inline-block; }
+.affiliate-banner__description { margin: 0.6rem 0 0; color: #78677f; font-size: 0.82rem; line-height: 1.8; }
+.affiliate-banner__wide { margin: 0 auto 1.5rem; }
+
+.affiliate-banner__gallery {
   display: grid;
-  height: 100px;
-  place-items: center;
-  border-radius: 8px;
-  background: #ffffff;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.affiliate-banner__link {
-  overflow: hidden;
-  border: 1px solid #eedee5;
-}
+.affiliate-banner__gallery li { min-width: 0; }
 
-.affiliate-banner__link:focus-visible {
-  outline: 3px solid #d84d7b;
-  outline-offset: 3px;
-}
-
-.affiliate-banner__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.affiliate-banner__placeholder {
-  border: 1px dashed #e4c8d3;
-  background: #fffafd;
-  font-size: 0.8rem;
-  letter-spacing: 0;
+@media (max-width: 700px) {
+  .affiliate-banner__inner { padding: 1.5rem 1rem; }
+  .affiliate-banner h2 { gap: 0.5rem; max-width: 24rem; font-size: 1.15rem; }
+  .affiliate-banner__gallery {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding: 0.25rem 0.25rem 0.8rem;
+    scrollbar-width: thin;
+    scrollbar-color: #ddb0c3 #fff4f8;
+  }
+  .affiliate-banner__gallery li { flex: 0 0 min(80%, 280px); scroll-snap-align: start; }
 }
 </style>

@@ -94,6 +94,8 @@ function resetScene(event: PointerEvent): void {
         </ol>
       </section>
 
+      <div class="home-ad home-ad--middle"><AffiliateBanner /></div>
+
       <section id="demo" class="home-demo" aria-labelledby="demo-title">
         <div class="home-section-heading">
           <p class="home-eyebrow">A LITTLE PREVIEW</p>
@@ -114,7 +116,7 @@ function resetScene(event: PointerEvent): void {
         <RouterLink class="home-start" to="/tasks">Get Start <ArrowRight :size="20" aria-hidden="true" /></RouterLink>
       </section>
 
-      <div class="home-ad"><AffiliateBanner /></div>
+      <div class="home-ad"><AffiliateBanner headline="今日の「できた！」に、とっておきのご褒美を。" /></div>
     </main>
 
     <footer class="home-footer">
@@ -178,7 +180,8 @@ function resetScene(event: PointerEvent): void {
 .home-demo__transcript { color: #52665c; font-size: 0.85rem; line-height: 1.8; }
 .home-closing { text-align: center; }
 .home-closing p { margin: 1rem 0 1.5rem; color: #62566a; line-height: 1.8; }
-.home-ad { padding: 0 1.5rem 2rem; }
+.home-ad { padding: 0 0 2rem; }
+.home-ad--middle { padding-bottom: 0; }
 .home-footer { border-top: 1px solid #eadce3; color: #78677f; font-size: 0.8rem; }
 .home-footer p { margin: 0; }
 .home-page a:focus-visible { outline: 3px solid #bb3966; outline-offset: 4px; }

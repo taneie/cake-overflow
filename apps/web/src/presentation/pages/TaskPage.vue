@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
 .task-page__advertisement {
   position: relative;
   z-index: 3;
-  width: min(100%, 728px);
+  width: min(100%, 1120px);
   margin: auto auto 0;
   padding-top: 2rem;
 }
@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 4;
   right: 1rem;
-  bottom: 155px;
+  top: 1rem;
   left: 1rem;
   display: flex;
   justify-content: center;
