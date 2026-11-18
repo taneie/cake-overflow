@@ -4,6 +4,7 @@ import type { CakeTaskDto } from 'shared'
 
 const props = defineProps<{
   cakeTask: CakeTaskDto
+  actionLabel?: string
 }>()
 
 const emit = defineEmits<{
@@ -166,7 +167,7 @@ const palette = computed(() => {
     class="dynamic-cake"
     :class="{ 'dynamic-cake--completed': props.cakeTask.task.status === 'completed' }"
     type="button"
-    :aria-label="`${props.cakeTask.task.title}を完了`"
+    :aria-label="props.actionLabel ?? `${props.cakeTask.task.title}を完了`"
     @click="emit('complete', props.cakeTask.task.id)"
   >
     <svg class="dynamic-cake__image" viewBox="0 0 180 150" role="img" aria-hidden="true">
@@ -271,5 +272,10 @@ const palette = computed(() => {
   .dynamic-cake__image {
     max-width: 6.5rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dynamic-cake { transition: none; }
+  .dynamic-cake:hover { transform: none; }
 }
 </style>

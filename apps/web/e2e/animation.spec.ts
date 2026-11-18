@@ -23,6 +23,7 @@ test('completion persists immediately while the family leaves with crumbs', asyn
   await page.getByRole('button', { name: 'アニメーションの確認を完了' }).first().dispatchEvent('click')
   await expect(page.locator('.cake-bite-leave-active')).toHaveCount(8)
   expect(await page.locator('.cake-crumb').count()).toBe(48)
+  expect(await page.locator('.cake-bite-leave-active .dynamic-cake').first().evaluate((element) => element.getAnimations().some((animation) => (animation as CSSAnimation).animationName.includes('cake-finish')))).toBe(true)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cake-overflow.tasks.v8')!).tasks.find((entry: { task: { title: string } }) => entry.task.title === 'アニメーションの確認').task.status)).toBe('completed')
   await expect(page.getByRole('status')).toContainText('ごちそうさま！')
   await expect(page.locator('.cake-bite-leave-active')).toHaveCount(0)
