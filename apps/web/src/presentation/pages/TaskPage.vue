@@ -85,30 +85,32 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="task-page">
-    <header class="task-page__header">
-      <div>
-        <p><RouterLink to="/">Cake Overflow</RouterLink></p>
-        <h1>Task</h1>
-        <p class="task-page__count">
-          ケーキ {{ formatCount(totalCakeCount) }}個
-          <span v-if="totalCakeCount > MAX_VISIBLE_CAKES">（表示 {{ MAX_VISIBLE_CAKES }}個）</span>
-        </p>
-      </div>
-      <div class="task-page__actions">
-        <BaseBadge :tone="taskStore.hasOverdueTasks ? 'danger' : 'good'">{{ autoGrowthMessage }}</BaseBadge>
-        <RouterLink class="task-page__link" to="/memo">冷蔵メモ</RouterLink>
-        <RouterLink class="task-page__link" to="/dashboard">ダッシュボード</RouterLink>
-        <BaseButton variant="secondary" :disabled="taskStore.loading" @click="growReadyExpiredTasks">
-          増やす
-        </BaseButton>
-      </div>
-    </header>
+    <div class="task-page__arena">
+      <header class="task-page__header">
+        <div>
+          <p><RouterLink to="/">Cake Overflow</RouterLink></p>
+          <h1>Task</h1>
+          <p class="task-page__count">
+            ケーキ {{ formatCount(totalCakeCount) }}個
+            <span v-if="totalCakeCount > MAX_VISIBLE_CAKES">（表示 {{ MAX_VISIBLE_CAKES }}個）</span>
+          </p>
+        </div>
+        <div class="task-page__actions">
+          <BaseBadge :tone="taskStore.hasOverdueTasks ? 'danger' : 'good'">{{ autoGrowthMessage }}</BaseBadge>
+          <RouterLink class="task-page__link" to="/memo">冷蔵メモ</RouterLink>
+          <RouterLink class="task-page__link" to="/dashboard">ダッシュボード</RouterLink>
+          <BaseButton variant="secondary" :disabled="taskStore.loading" @click="growReadyExpiredTasks">
+            増やす
+          </BaseButton>
+        </div>
+      </header>
 
-    <p v-if="taskStore.errorMessage" class="task-page__error">{{ taskStore.errorMessage }}</p>
-    <section v-if="visibleCakeTasks.length === 0" class="task-page__empty">
-      <p>未完了タスクはありません</p>
-    </section>
-    <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="completeTask" />
+      <p v-if="taskStore.errorMessage" class="task-page__error">{{ taskStore.errorMessage }}</p>
+      <section v-if="visibleCakeTasks.length === 0" class="task-page__empty">
+        <p>未完了タスクはありません</p>
+      </section>
+      <TaskCakeField :cake-tasks="visibleCakeTasks" @complete="completeTask" />
+    </div>
 
     <div class="task-page__announcement" role="status" aria-live="polite">
       <Transition name="completion-toast">
@@ -127,14 +129,19 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .task-page {
-  display: flex;
-  flex-direction: column;
-  position: relative;
   min-height: 100svh;
   min-width: 320px;
   background:
     linear-gradient(180deg, #fff7fb 0%, #f4fbff 46%, #fffdf3 100%);
   color: #3b2942;
+}
+
+.task-page__arena {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
   overflow: hidden;
   padding: 1rem;
 }
@@ -232,11 +239,9 @@ onBeforeUnmount(() => {
 }
 
 .task-page__advertisement {
-  position: relative;
-  z-index: 3;
-  width: min(100%, 1120px);
-  margin: auto auto 0;
-  padding-top: 2rem;
+  width: min(100%, 1152px);
+  margin: 0 auto;
+  padding: 2rem 1rem;
 }
 
 .task-page__announcement {
@@ -276,7 +281,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 760px) {
-  .task-page {
+  .task-page__arena {
     padding: 0.75rem;
   }
 
@@ -306,7 +311,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 420px) {
-  .task-page {
+  .task-page__arena {
     padding: 0.55rem;
   }
 

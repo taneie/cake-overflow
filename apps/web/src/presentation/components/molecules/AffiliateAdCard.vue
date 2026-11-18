@@ -47,7 +47,8 @@ const imageFailed = ref(false)
 .affiliate-ad {
   position: relative;
   min-width: 0;
-  margin: 0;
+  width: min(100%, var(--ad-width));
+  margin: 0 auto;
 }
 
 .affiliate-ad__link {
@@ -55,19 +56,12 @@ const imageFailed = ref(false)
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: var(--ad-ratio);
   border: 1px solid #f0dce5;
   border-radius: 8px;
   background: #ffffff;
   text-decoration: none;
 }
-
-.affiliate-ad--wide {
-  width: min(100%, 468px);
-  margin-inline: auto;
-}
-
-.affiliate-ad--wide .affiliate-ad__link { aspect-ratio: var(--ad-ratio); }
 
 .affiliate-ad__image {
   display: block;

@@ -80,7 +80,7 @@ const placements = computed<CakePlacement[]>(() => {
 
 <style scoped>
 .task-cake-field {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 2;
   overflow: visible;
@@ -107,9 +107,4 @@ const placements = computed<CakePlacement[]>(() => {
   }
 }
 
-@media (max-width: 720px) {
-  .task-cake-field {
-    overflow: visible;
-  }
-}
 </style>
