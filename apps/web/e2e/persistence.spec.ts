@@ -19,9 +19,11 @@ test('future tasks stay single, elapsed growth survives reload, and completion p
   await expect(page.locator('.dynamic-cake')).toHaveCount(1)
   await page.clock.fastForward(60_000)
   await expect(page.locator('.dynamic-cake')).toHaveCount(1)
-  await page.clock.fastForward(60_000)
+  await page.clock.fastForward(6 * 60 * 60 * 1_000 - 1_000)
+  await expect(page.locator('.dynamic-cake')).toHaveCount(1)
+  await page.clock.fastForward(1_000)
   await expect(page.locator('.dynamic-cake')).toHaveCount(2)
-  await page.clock.setSystemTime(new Date('2026-11-18T00:05:00Z'))
+  await page.clock.setSystemTime(new Date('2026-11-19T00:01:00Z'))
   await page.reload()
   await expect(page.locator('.dynamic-cake')).toHaveCount(16)
   const positions = await page.locator('.task-cake-field__item').evaluateAll((items) => items.map((item) => item.getAttribute('style')))
@@ -36,6 +38,30 @@ test('future tasks stay single, elapsed growth survives reload, and completion p
   await expect(page.locator('.dynamic-cake')).toHaveCount(0)
   await page.reload()
   await expect(page.getByText('未完了タスクはありません')).toBeVisible()
+})
+
+test('saved one-minute schedules switch to six hours on reload', async ({ page }) => {
+  await page.goto('/memo')
+  await page.getByRole('textbox', { name: 'タスク名' }).fill('既存タスクの間隔変更')
+  await page.getByLabel('期限', { exact: true }).fill('2026-11-18T09:01')
+  await page.getByRole('button', { name: 'タスクを追加' }).click()
+  await page.evaluate(() => {
+    const key = 'cake-overflow.tasks.v8'
+    const snapshot = JSON.parse(localStorage.getItem(key)!)
+    snapshot.tasks[0].growth.nextGrowthAt = '2026-11-18T00:02:00.000Z'
+    localStorage.setItem(key, JSON.stringify(snapshot))
+  })
+  await page.clock.setSystemTime(new Date('2026-11-18T00:02:00Z'))
+  await page.goto('/tasks')
+  await expect(page.locator('.dynamic-cake')).toHaveCount(1)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cake-overflow.tasks.v8')!).tasks[0].growth.nextGrowthAt)).toBe('2026-11-18T06:01:00.000Z')
+  await page.clock.setSystemTime(new Date('2026-11-18T06:00:59Z'))
+  await page.reload()
+  await expect(page.locator('.dynamic-cake')).toHaveCount(1)
+  await page.clock.fastForward(1_000)
+  await expect(page.locator('.dynamic-cake')).toHaveCount(2)
+  await page.reload()
+  await expect(page.locator('.dynamic-cake')).toHaveCount(2)
 })
 
 test('a long absence keeps the rendered cake count bounded', async ({ page }) => {

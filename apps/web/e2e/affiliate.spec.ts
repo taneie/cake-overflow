@@ -99,7 +99,7 @@ for (const viewport of [viewports[1]!, viewports[2]!, viewports[3]!]) {
     await expect(card).toHaveAttribute('data-ad-id', affiliateBanners[1]!.id)
 
     await page.evaluate(() => { Math.random = () => 0.99 })
-    await page.clock.fastForward(120_000)
+    await page.clock.fastForward(6 * 60 * 60 * 1_000 + 60_000)
     await expect(page.locator('.dynamic-cake')).toHaveCount(2)
     await expect(card).toHaveAttribute('data-ad-id', affiliateBanners[1]!.id)
     await reward.scrollIntoViewIfNeeded()

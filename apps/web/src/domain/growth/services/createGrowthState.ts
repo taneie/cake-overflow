@@ -10,7 +10,7 @@ export function createGrowthState(task: Task, now: Date): GrowthState {
   return {
     taskId: task.id,
     lastGrowthAt: task.growthCount > 0 ? task.updatedAt : null,
-    nextGrowthAt: calculateNextGrowthAt(task, now),
+    nextGrowthAt: calculateNextGrowthAt(task),
     growthStage: stage,
     reason:
       overdueDays > 0

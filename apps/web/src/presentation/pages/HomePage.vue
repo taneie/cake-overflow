@@ -83,7 +83,7 @@ function resetScene(event: PointerEvent): void {
             <span class="home-step-number">02</span>
             <Clock3 :size="28" aria-hidden="true" />
             <h3>期限が過ぎると増殖</h3>
-            <p>期限まではそのまま。期限を過ぎると、1分ごとにケーキが倍になっていきます。</p>
+            <p>期限まではそのまま。期限を過ぎると、6時間ごとにケーキが倍になっていきます。</p>
           </li>
           <li>
             <span class="home-step-number">03</span>

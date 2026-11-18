@@ -16,7 +16,7 @@ const page = await context.newPage()
 await page.clock.install({ time: new Date('2026-11-18T12:00:00Z') })
 await context.addInitScript(() => {
   if (!sessionStorage.getItem('demo-started')) {
-    localStorage.setItem('cake-overflow.tasks.v7', '[]')
+    localStorage.setItem('cake-overflow.tasks.v8', JSON.stringify({ version: 8, tasks: [] }))
     sessionStorage.setItem('demo-started', '1')
   }
   let seed = 17
@@ -37,9 +37,9 @@ try {
   await page.getByRole('link', { name: 'Task画面', exact: true }).click()
   await expect(page.locator('.dynamic-cake')).toHaveCount(1)
   await pause(1800)
-  caption('3. 期限を過ぎると、1分ごとに倍に増えます。（待ち時間は早送り）')
+  caption('3. 期限を過ぎると、6時間ごとに倍に増えます。（待ち時間は早送り）')
   for (let cycle = 1; cycle <= 4; cycle++) {
-    await page.clock.fastForward(60_000)
+    await page.clock.fastForward(6 * 60 * 60 * 1_000)
     await expect(page.locator('.dynamic-cake')).toHaveCount(2 ** cycle)
     await pause(1400)
   }

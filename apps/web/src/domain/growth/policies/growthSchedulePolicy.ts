@@ -26,12 +26,12 @@ export function getGrowthStage(task: Task, now: Date): GrowthStage {
   return risk >= 60 ? 'warming' : 'dormant'
 }
 
-export function calculateNextGrowthAt(task: Task, _now: Date): string {
+export function calculateNextGrowthAt(task: Task, lastGrowthAt: string | null = task.growthCount > 0 ? task.updatedAt : null): string {
   if (task.status !== 'open') {
     return task.updatedAt
   }
 
-  const startAt = Math.max(new Date(task.dueAt).getTime(), new Date(task.createdAt).getTime())
-  const lastGrowthAt = task.growthCount > 0 ? new Date(task.updatedAt).getTime() : startAt
-  return new Date(lastGrowthAt + GROWTH_INTERVAL_MS).toISOString()
+  const startAt = Math.max(Date.parse(task.dueAt), Date.parse(task.createdAt))
+  const anchorAt = lastGrowthAt ? Math.max(startAt, Date.parse(lastGrowthAt)) : startAt
+  return new Date(anchorAt + GROWTH_INTERVAL_MS).toISOString()
 }

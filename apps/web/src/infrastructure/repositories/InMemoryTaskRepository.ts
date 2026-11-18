@@ -20,7 +20,7 @@ function createCakeTask(input: CreateTaskInput, id: string, now: Date): CakeTask
 
 function seedTasks(now: Date): CakeTaskDto[] {
   return [
-    createCakeTask({ title: 'いちごショートの期限切れタスク', description: '期限切れのケーキは1分ごとに倍になります。', dueAt: new Date(now.getTime() - 30_000).toISOString(), priority: 'urgent', parentTaskId: null }, 'task-overdue-strawberry', new Date(now.getTime() - 180_000)),
+    createCakeTask({ title: 'いちごショートの期限切れタスク', description: '期限切れのケーキは6時間ごとに倍になります。', dueAt: new Date(now.getTime() - 30_000).toISOString(), priority: 'urgent', parentTaskId: null }, 'task-overdue-strawberry', new Date(now.getTime() - 180_000)),
     createCakeTask({ title: 'プリンロールの返信待ち', description: 'こちらも増殖対象です。', dueAt: new Date(now.getTime() - 10_000).toISOString(), priority: 'high', parentTaskId: null }, 'task-overdue-roll', new Date(now.getTime() - 180_000)),
     createCakeTask({ title: 'ミント飾りの画面チェック', dueAt: new Date(now.getTime() + 18 * 3_600_000).toISOString(), priority: 'high', parentTaskId: null }, 'task-cake-card', now),
     createCakeTask({ title: '日次レポートのひとこと', dueAt: new Date(now.getTime() + 4 * 86_400_000).toISOString(), priority: 'medium', parentTaskId: null }, 'task-daily-report', now),

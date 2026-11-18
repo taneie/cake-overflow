@@ -12,7 +12,7 @@ import TaskCakeField from '../components/organisms/TaskCakeField.vue'
 
 const taskStore = useTaskStore()
 const autoGrowthInterval = ref<number | null>(null)
-const autoGrowthMessage = ref('1分ごとに増殖')
+const autoGrowthMessage = ref('6時間ごとに増殖')
 const isAutoGrowing = ref(false)
 const completionMessage = ref('')
 let completionTimer: ReturnType<typeof setTimeout> | undefined

@@ -2,13 +2,18 @@ import type { CakeTaskDto } from 'shared'
 import { createCakeProfile } from '../../cake/factories/createCakeProfile'
 import { isOverdue } from '../../task/model/task'
 import { GROWTH_INTERVAL_MS, MAX_CAKE_COUNT } from '../model/growthLimits'
-import { getGrowthStage } from '../policies/growthSchedulePolicy'
+import { calculateNextGrowthAt, getGrowthStage } from '../policies/growthSchedulePolicy'
 
 export function advanceCakeGrowth(cakeTask: CakeTaskDto, now: Date, manual = false): CakeTaskDto {
-  if (!isOverdue(cakeTask.task, now)) return cakeTask
+  if (cakeTask.task.status !== 'open') return cakeTask
 
-  const nextAt = new Date(cakeTask.growth.nextGrowthAt).getTime()
-  if (!manual && now.getTime() < nextAt) return cakeTask
+  // Recalculate cached schedules so older one-minute snapshots use the current interval.
+  const nextGrowthAt = calculateNextGrowthAt(cakeTask.task, cakeTask.growth.lastGrowthAt)
+  const scheduledTask = nextGrowthAt === cakeTask.growth.nextGrowthAt
+    ? cakeTask
+    : { ...cakeTask, growth: { ...cakeTask.growth, nextGrowthAt } }
+  const nextAt = Date.parse(nextGrowthAt)
+  if (!isOverdue(cakeTask.task, now) || (!manual && now.getTime() < nextAt)) return scheduledTask
 
   const cycles = manual ? 1 : Math.floor((now.getTime() - nextAt) / GROWTH_INTERVAL_MS) + 1
   const lastAt = manual ? now.getTime() : nextAt + (cycles - 1) * GROWTH_INTERVAL_MS

@@ -17,7 +17,7 @@ test('completion persists immediately while the family leaves with crumbs', asyn
     await page.getByLabel('期限', { exact: true }).fill(deadline!)
     await page.getByRole('button', { name: 'タスクを追加' }).click()
   }
-  await page.clock.setSystemTime(new Date('2026-11-18T00:04:00Z'))
+  await page.clock.setSystemTime(new Date('2026-11-18T18:01:00Z'))
   await page.goto('/tasks')
   await expect(page.locator('.dynamic-cake')).toHaveCount(9)
   await page.getByRole('button', { name: 'アニメーションの確認を完了' }).first().dispatchEvent('click')
