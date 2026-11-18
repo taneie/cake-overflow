@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import type { CakeTaskDto } from 'shared'
+import { MAX_VISIBLE_CAKES } from '../../../domain/growth/model/growthLimits'
+import { getTaskFamilyId } from '../../../domain/task/model/task'
 import DynamicCake from '../molecules/DynamicCake.vue'
 
 const props = defineProps<{
@@ -22,38 +24,37 @@ type CakePlacement = {
 
 type CakePosition = Omit<CakePlacement, 'cakeTask'>
 
-const positionMap = ref<Record<string, CakePosition>>({})
-
-function createRandomPosition(index: number): CakePosition {
+function createRandomPosition(id: string, index: number): CakePosition {
+  let seed = [...id].reduce((value, character) => (Math.imul(value, 31) + character.charCodeAt(0)) >>> 0, 7)
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
   return {
-    top: 4 + Math.random() * 92,
-    left: 3 + Math.random() * 94,
-    rotation: -16 + Math.random() * 32,
-    scale: 0.86 + Math.random() * 0.3,
+    top: 4 + random() * 92,
+    left: 3 + random() * 94,
+    rotation: -16 + random() * 32,
+    scale: 0.86 + random() * 0.3,
     zIndex: index + 2,
   }
 }
 
-function syncPositions(): void {
-  const nextPositions: Record<string, CakePosition> = {}
-
-  props.cakeTasks.forEach((cakeTask, index) => {
-    nextPositions[cakeTask.task.id] = positionMap.value[cakeTask.task.id] ?? createRandomPosition(index)
-  })
-
-  positionMap.value = nextPositions
-}
-
-watch(() => props.cakeTasks.map((cakeTask) => cakeTask.task.id), syncPositions, { immediate: true })
-
 const placements = computed<CakePlacement[]>(() => {
-  return props.cakeTasks.map((cakeTask, index) => {
-    const position = positionMap.value[cakeTask.task.id] ?? createRandomPosition(index)
-    return {
-      cakeTask,
-      ...position,
+  const result: CakePlacement[] = []
+  // Share the display budget across families before adding more copies of each.
+  for (let round = 0; round < MAX_VISIBLE_CAKES; round++) {
+    let added = false
+    for (const entry of props.cakeTasks) {
+      if (round >= (entry.cakeCount ?? 1)) continue
+      const id = round === 0 ? entry.task.id : `${entry.task.id}:cake:${round}`
+      const cakeTask = round === 0 ? entry : { ...entry, task: { ...entry.task, id, parentTaskId: entry.task.id } }
+      result.push({ cakeTask, ...createRandomPosition(id, result.length) })
+      added = true
+      if (result.length === MAX_VISIBLE_CAKES) return result
     }
-  })
+    if (!added) break
+  }
+  return result
 })
 </script>
 
@@ -71,7 +72,7 @@ const placements = computed<CakePlacement[]>(() => {
         '--cake-scale': String(placement.scale),
       }"
     >
-      <DynamicCake :cake-task="placement.cakeTask" @complete="emit('complete', $event)" />
+      <DynamicCake :cake-task="placement.cakeTask" @complete="emit('complete', getTaskFamilyId(placement.cakeTask.task))" />
     </div>
   </section>
 </template>

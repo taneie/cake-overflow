@@ -49,7 +49,8 @@ function getTaskStatusLabel(cakeTask: CakeTaskDto): string {
 
 function getFamilyCakeCount(cakeTask: CakeTaskDto): number {
   const familyId = getTaskFamilyId(cakeTask.task)
-  return taskStore.cakeTasks.filter((task) => getTaskFamilyId(task.task) === familyId).length
+  return taskStore.cakeTasks.filter((task) => getTaskFamilyId(task.task) === familyId)
+    .reduce((sum, entry) => sum + (entry.cakeCount ?? 1), 0)
 }
 
 function isTaskOverdue(cakeTask: CakeTaskDto): boolean {

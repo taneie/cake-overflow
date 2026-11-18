@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useTaskStore } from '../../app/store/taskStore'
+import { MAX_CAKE_COUNT, MAX_VISIBLE_CAKES } from '../../domain/growth/model/growthLimits'
+import { TASK_STORAGE_KEY } from '../../infrastructure/repositories/InMemoryTaskRepository'
 import BaseBadge from '../components/atoms/BaseBadge.vue'
 import BaseButton from '../components/atoms/BaseButton.vue'
 import AffiliateBanner from '../components/organisms/AffiliateBanner.vue'
@@ -9,11 +11,13 @@ import TaskCakeField from '../components/organisms/TaskCakeField.vue'
 
 const taskStore = useTaskStore()
 const autoGrowthInterval = ref<number | null>(null)
-const autoGrowthMessage = ref('1分ごとに確認')
+const autoGrowthMessage = ref('1分ごとに増殖')
 const isAutoGrowing = ref(false)
-const autoGrowthIntervalMs = 60_000
+const refreshIntervalMs = 1_000
 
 const visibleCakeTasks = computed(() => taskStore.cakeTasks.filter((cakeTask) => cakeTask.task.status === 'open'))
+const totalCakeCount = computed(() => visibleCakeTasks.value.reduce((sum, entry) => Math.min(MAX_CAKE_COUNT, sum + (entry.cakeCount ?? 1)), 0))
+const formatCount = (value: number) => new Intl.NumberFormat('ja-JP').format(value)
 
 function clearAutoGrowthInterval(): void {
   if (autoGrowthInterval.value !== null) {
@@ -28,23 +32,39 @@ async function growReadyExpiredTasks(): Promise<void> {
   }
 
   isAutoGrowing.value = true
-  const beforeCount = taskStore.cakeTasks.length
+  const beforeCount = totalCakeCount.value
   await taskStore.growReadyExpiredTasks()
-  const grownCount = taskStore.cakeTasks.length - beforeCount
-  autoGrowthMessage.value = grownCount > 0 ? `${grownCount}個増えました` : '期限切れ待ち'
+  const grownCount = totalCakeCount.value - beforeCount
+  autoGrowthMessage.value = grownCount > 0
+    ? `${formatCount(grownCount)}個増えました`
+    : taskStore.hasOverdueTasks ? '次の増殖待ち' : '期限切れ待ち'
   isAutoGrowing.value = false
 }
 
-onMounted(async () => {
-  await taskStore.loadTasks()
+function syncOnResume(): void {
+  if (!document.hidden) void taskStore.loadTasks()
+}
+
+function syncFromOtherTab(event: StorageEvent): void {
+  if (event.key === TASK_STORAGE_KEY || event.key === null) syncOnResume()
+}
+
+onMounted(() => {
+  void taskStore.loadTasks()
   clearAutoGrowthInterval()
   autoGrowthInterval.value = window.setInterval(() => {
-    void growReadyExpiredTasks()
-  }, autoGrowthIntervalMs)
+    if (!document.hidden) void growReadyExpiredTasks()
+  }, refreshIntervalMs)
+  document.addEventListener('visibilitychange', syncOnResume)
+  window.addEventListener('pageshow', syncOnResume)
+  window.addEventListener('storage', syncFromOtherTab)
 })
 
 onBeforeUnmount(() => {
   clearAutoGrowthInterval()
+  document.removeEventListener('visibilitychange', syncOnResume)
+  window.removeEventListener('pageshow', syncOnResume)
+  window.removeEventListener('storage', syncFromOtherTab)
 })
 </script>
 
@@ -54,6 +74,10 @@ onBeforeUnmount(() => {
       <div>
         <p><RouterLink to="/">Cake Overflow</RouterLink></p>
         <h1>Task</h1>
+        <p class="task-page__count">
+          ケーキ {{ formatCount(totalCakeCount) }}個
+          <span v-if="totalCakeCount > MAX_VISIBLE_CAKES">（表示 {{ MAX_VISIBLE_CAKES }}個）</span>
+        </p>
       </div>
       <div class="task-page__actions">
         <BaseBadge :tone="taskStore.hasOverdueTasks ? 'danger' : 'good'">{{ autoGrowthMessage }}</BaseBadge>
@@ -114,6 +138,14 @@ onBeforeUnmount(() => {
 }
 
 .task-page__header p a { text-decoration: none; }
+
+.task-page__header .task-page__count {
+  margin-top: 0.6rem;
+  color: #78677f;
+  font-size: 0.8rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 
 .task-page__header h1 {
   font-size: 2.6rem;

@@ -131,7 +131,7 @@ const colorPatterns = [
 ] as const
 
 function hashText(value: string): number {
-  return [...value].reduce((hash, character) => hash * 31 + character.charCodeAt(0), 7)
+  return [...value].reduce((hash, character) => (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0, 7)
 }
 
 const palette = computed(() => {

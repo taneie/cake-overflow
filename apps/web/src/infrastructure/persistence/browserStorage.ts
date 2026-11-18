@@ -8,5 +8,12 @@ export function getBrowserStorage(): KeyValueStorage | null {
     return null
   }
 
-  return window.localStorage
+  try {
+    return window.localStorage
+  } catch {
+    return {
+      getItem() { throw new Error('ブラウザでローカル保存が許可されていません。') },
+      setItem() { throw new Error('ブラウザでローカル保存が許可されていません。') },
+    }
+  }
 }

@@ -79,6 +79,7 @@ export const cakeTaskSchema = z.object({
   task: taskSchema,
   cake: cakeProfileSchema,
   growth: growthStateSchema,
+  cakeCount: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).optional(),
 })
 
 export const cakePreviewRequestSchema = z.object({

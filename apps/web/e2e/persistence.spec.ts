@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-18T00:00:00Z') })
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('initialized')) {
+      localStorage.setItem('cake-overflow.tasks.v8', JSON.stringify({ version: 8, tasks: [] }))
+      sessionStorage.setItem('initialized', '1')
+    }
+  })
+})
+
+test('future tasks stay single, elapsed growth survives reload, and completion persists', async ({ page }) => {
+  await page.goto('/memo')
+  await page.getByRole('textbox', { name: 'タスク名' }).fill('経過時間のテスト')
+  await page.getByLabel('期限', { exact: true }).fill('2026-11-18T09:01')
+  await page.getByRole('button', { name: 'タスクを追加' }).click()
+  await page.getByRole('link', { name: 'Task画面', exact: true }).click()
+  await expect(page.locator('.dynamic-cake')).toHaveCount(1)
+  await page.clock.fastForward(60_000)
+  await expect(page.locator('.dynamic-cake')).toHaveCount(1)
+  await page.clock.fastForward(60_000)
+  await expect(page.locator('.dynamic-cake')).toHaveCount(2)
+  await page.clock.setSystemTime(new Date('2026-11-18T00:05:00Z'))
+  await page.reload()
+  await expect(page.locator('.dynamic-cake')).toHaveCount(16)
+  const positions = await page.locator('.task-cake-field__item').evaluateAll((items) => items.map((item) => item.getAttribute('style')))
+  await page.reload()
+  await expect(page.locator('.dynamic-cake')).toHaveCount(16)
+  expect(await page.locator('.task-cake-field__item').evaluateAll((items) => items.map((item) => item.getAttribute('style')))).toEqual(positions)
+  await page.goto('/dashboard')
+  await expect(page.locator('.dashboard-task-row')).toHaveCount(1)
+  await expect(page.getByText('ケーキ 16個', { exact: true })).toBeVisible()
+  await page.goto('/tasks')
+  await page.locator('.dynamic-cake').first().dispatchEvent('click')
+  await expect(page.locator('.dynamic-cake')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByText('未完了タスクはありません')).toBeVisible()
+})
+
+test('a long absence keeps the rendered cake count bounded', async ({ page }) => {
+  await page.goto('/memo')
+  await page.getByRole('textbox', { name: 'タスク名' }).fill('長期間のテスト')
+  await page.getByLabel('期限', { exact: true }).fill('2026-11-18T09:01')
+  await page.getByRole('button', { name: 'タスクを追加' }).click()
+  await page.clock.setSystemTime(new Date('2027-11-18T00:00:00Z'))
+  await page.goto('/tasks')
+  await expect(page.locator('.dynamic-cake')).toHaveCount(120)
+  await expect(page.getByText('（表示 120個）')).toBeVisible()
+  const raw = await page.evaluate(() => localStorage.getItem('cake-overflow.tasks.v8')!)
+  expect(raw.length).toBeLessThan(5000)
+  expect(JSON.parse(raw).tasks).toHaveLength(1)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/dashboard')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
