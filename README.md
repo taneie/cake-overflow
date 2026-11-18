@@ -66,6 +66,13 @@ cake-overflow/
 
 ## 操作概要
 
+### トップページ
+
+- `/` にアプリ紹介と3ステップの使い方を表示します。
+- 「Get Start」で `/tasks` に移動します。
+- 字幕付きの操作動画で作成・増殖・完了の流れを確認できます。1分の待ち時間は早送りしています。
+- 動画は手動再生で、再生前には動画本体を読み込みません。
+
 ### ダッシュボード
 
 - 登録済みタスクの一覧を確認できます。
@@ -162,6 +169,22 @@ npm run test --workspace apps/web
 ```bash
 npm run test --workspace apps/api
 ```
+
+### ブラウザテスト・操作動画の再生成
+
+```bash
+# 初回のみ、テスト用ブラウザをインストール
+npx playwright install chromium
+
+# スマホ・タブレット・PCで導線と動画再生をテスト
+npm --workspace apps/web run test:e2e
+
+# 別ターミナルでWebを5175番ポートで起動してから操作動画を録画
+npm --workspace apps/web run dev -- --host 127.0.0.1 --port 5175
+npm --workspace apps/web run record:demo
+```
+
+操作動画・字幕・画像は `apps/web/public/media/` に保存されます。録画は専用ブラウザのデモデータで行い、普段のタスクには影響しません。別ポートの場合は `DEMO_BASE_URL`、既存のテスト用Chromiumを使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` を指定できます。
 
 ### Shared のテスト
 

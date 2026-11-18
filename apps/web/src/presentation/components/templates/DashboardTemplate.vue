@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import AffiliateBanner from '../organisms/AffiliateBanner.vue'
 
 withDefaults(
@@ -15,7 +16,7 @@ withDefaults(
   <main class="dashboard-template">
     <header class="dashboard-template__header">
       <div>
-        <p>Cake Overflow</p>
+        <p><RouterLink to="/">Cake Overflow</RouterLink></p>
         <h1>{{ title }}</h1>
       </div>
       <div class="dashboard-template__actions">
@@ -75,6 +76,8 @@ withDefaults(
   color: #d84d7b;
   font-weight: 900;
 }
+
+.dashboard-template__header p a { text-decoration: none; }
 
 .dashboard-template__header h1 {
   color: #3b2942;

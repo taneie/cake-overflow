@@ -52,7 +52,7 @@ onBeforeUnmount(() => {
   <main class="task-page">
     <header class="task-page__header">
       <div>
-        <p>Cake Overflow</p>
+        <p><RouterLink to="/">Cake Overflow</RouterLink></p>
         <h1>Task</h1>
       </div>
       <div class="task-page__actions">
@@ -112,6 +112,8 @@ onBeforeUnmount(() => {
   color: #d84d7b;
   font-weight: 900;
 }
+
+.task-page__header p a { text-decoration: none; }
 
 .task-page__header h1 {
   font-size: 2.6rem;
